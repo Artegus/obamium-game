@@ -1,0 +1,48 @@
+#main-container {
+    width: 100vw;
+    height: 100vh;
+    background-color: hsl(0, 0%, 8%);
+}
+
+#aim {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    transform: translate3d(-50%, -50%, 0);
+    border: 2px solid white;
+    z-index: 3;
+}
+
+#wrapper-game {
+    display: grid;
+    gap: 1rem;
+    width: 100%;
+    height: 100%;
+    padding: 2rem;
+    grid-template-columns: 300px auto;
+}
+
+#game {
+    position: relative;
+    border-radius: 10px;
+    border: 1px solid transparent;
+}
+
+#game:hover {
+    border: 1px solid rgb(44, 44, 44);
+}
+
+#game-mask-wait-interaction {
+    position: absolute;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(118, 118, 118, 0.515);
+    width: 100%;
+    height: 100%;
+    z-index: 4;
+}
