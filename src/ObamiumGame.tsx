@@ -1,9 +1,10 @@
-import { PointerLockControls, Stars } from '@react-three/drei'
 import { FC } from 'react'
+import { PointerLockControls, Stars } from '@react-three/drei'
+import { Physics } from '@react-three/rapier'
 import { Ground } from './scene/Ground'
-import { Physics, RigidBody } from '@react-three/rapier'
 import { Player } from './Player'
 import { usePointerLockContext } from './hooks/usePointerLockContext'
+import { Box } from './components/RigidElements/Box'
 
 type ObamiumGameProps = {
 
@@ -19,9 +20,7 @@ export const ObamiumGame: FC<ObamiumGameProps> = ({ }) => {
             <Stars />
             <ambientLight intensity={1.5} />
             <Physics gravity={[0, -20, 0]}>
-                <RigidBody>
-                    <mesh position={[0, 0, 0]}><boxGeometry /></mesh>
-                </RigidBody>
+                <Box />
                 <Player />
                 <Ground />
             </Physics>
