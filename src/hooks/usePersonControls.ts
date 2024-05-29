@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { usePointerLockContext } from "./usePointerLockContext";
 
 type KeyMove = "KeyW" | "KeyA" | "KeyS" | "KeyD" | "Space";
 interface PersonMovement {
@@ -33,6 +34,9 @@ const moveFieldByKey = (key: KeyMove): KeysPersonMovement => {
 }
 
 export const usePersonControls = () => {
+
+	const { isLocked } = usePointerLockContext();
+
 	const [movement, setMovement] = useState<PersonMovement>(
 		DEFAULT_PERSON_MOVEMENT
 	);
@@ -41,29 +45,31 @@ export const usePersonControls = () => {
         setMovement((prevStatus) => ({ ...prevStatus, [code]: status }));
     }
 
+	const handleKeyDown = (e: KeyboardEvent) => {
+		const code = e.code as KeyMove;
+		if (KEYS.has(code)) {
+			setMovementStatus(moveFieldByKey(code), true);
+		}
+	};
+
+	const handleKeyUp = (e: KeyboardEvent) => {
+		const code = e.code as KeyMove;
+		if (KEYS.has(code)) {
+			setMovementStatus(moveFieldByKey(code), false);
+		}
+	};
+
 	useEffect(() => {
-		const handleKeyDown = (e: KeyboardEvent) => {
-            const code = e.code as KeyMove;
-            if (KEYS.has(code)) {
-                setMovementStatus(moveFieldByKey(code), true);
-            }
-		};
-
-		const handleKeyUp = (e: KeyboardEvent) => {
-			const code = e.code as KeyMove;
-            if (KEYS.has(code)) {
-                setMovementStatus(moveFieldByKey(code), false);
-            }
-		};
-
-		document.addEventListener("keyup", handleKeyUp);
-		document.addEventListener("keydown", handleKeyDown);
+		if (isLocked) {
+			document.addEventListener("keyup", handleKeyUp);
+			document.addEventListener("keydown", handleKeyDown);
+		}
 
 		return () => {
 			document.removeEventListener("keyup", handleKeyUp);
 			document.removeEventListener("keydown", handleKeyDown);
 		};
-	}, []);
+	}, [isLocked]);
 
 	return movement;
 };
