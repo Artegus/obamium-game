@@ -18,9 +18,9 @@ const DEFAULT_PERSON_MOVEMENT: PersonMovement = {
     right: false,
 };
 const KEYS = new Map<KeyMove, KeysPersonMovement>();
-KEYS.set('KeyA', 'forward');
-KEYS.set('KeyA', 'backward');
-KEYS.set('KeyS', 'left');
+KEYS.set('KeyW', 'forward');
+KEYS.set('KeyS', 'backward');
+KEYS.set('KeyA', 'left');
 KEYS.set('KeyD', 'right');
 KEYS.set('Space', 'jump');
 
