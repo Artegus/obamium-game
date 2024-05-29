@@ -1,27 +1,16 @@
-import { FC, useEffect, useState } from 'react'
+import { FC } from 'react'
 import { CanvasContainer } from '../../CanvasContainer';
 import { ObamiumGame } from '../../ObamiumGame';
 import { usePointerLockContext } from '../../hooks/usePointerLockContext';
 import { Vector3 } from 'three';
 
-const CAMERA_SETTINGS = { fov: 45, position: new Vector3(0, 5, 0) };
-type GameContentProps = {}
+const CAMERA_SETTINGS = { fov: 45, position: new Vector3(0, 5, 10) };
 
-const TIME_SHUTDOWN = 2000;
+type GameContentProps = {}
 
 export const GameContainer: FC<GameContentProps> = ({ }) => {
 
-    const { gameState, lockPointer, isLocked, isLoadingPointerLock} = usePointerLockContext();
-/*     const [buttonVisible, setButtonVisible] = useState<boolean>(false);
- */
-    /* useEffect(() => {
-        if (gameState === 'pause' || gameState === 'idle') {
-            setTimeout(() => {
-                console.log('executed');
-                setButtonVisible(!isLocked);
-            }, TIME_SHUTDOWN);
-        }
-    }, [gameState]) */
+    const { gameState, lockPointer, isLoadingPointerLock} = usePointerLockContext();
 
     return (
         <div id='game' >
@@ -30,7 +19,7 @@ export const GameContainer: FC<GameContentProps> = ({ }) => {
             </div>
             }
             {gameState === 'pause' && <div id='game-mask-wait-interaction'>
-                {!isLoadingPointerLock ? <button id='start-game' onClick={lockPointer}>Continue</button> : <p>wait...</p>}
+                {!isLoadingPointerLock ? <button id='start-game' onClick={lockPointer}>Continue</button> : <p>saving...</p>}
             </div>
             }
             <div id='aim' ></div>
