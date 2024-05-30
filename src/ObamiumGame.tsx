@@ -16,7 +16,11 @@ export const ObamiumGame: FC<ObamiumGameProps> = ({ }) => {
 
     return (
         <>
-            <PointerLockControls ref={pointerLockControlsRef} selector='#start-game' onUnlock={() => { unlockPointer() }} />
+            <PointerLockControls 
+                ref={pointerLockControlsRef} 
+                selector='#start-game' 
+                onUnlock={() => { unlockPointer() }} 
+            />
             <Stars />
             <ambientLight intensity={1.5} />
             <Physics gravity={[0, -20, 0]}>
