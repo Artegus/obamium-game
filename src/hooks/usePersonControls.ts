@@ -45,21 +45,22 @@ export const usePersonControls = () => {
         setMovement((prevStatus) => ({ ...prevStatus, [code]: status }));
     }
 
-	const handleKeyDown = (e: KeyboardEvent) => {
-		const code = e.code as KeyMove;
-		if (KEYS.has(code)) {
-			setMovementStatus(moveFieldByKey(code), true);
-		}
-	};
-
-	const handleKeyUp = (e: KeyboardEvent) => {
-		const code = e.code as KeyMove;
-		if (KEYS.has(code)) {
-			setMovementStatus(moveFieldByKey(code), false);
-		}
-	};
-
 	useEffect(() => {
+	
+		const handleKeyDown = (e: KeyboardEvent) => {
+			const code = e.code as KeyMove;
+			if (KEYS.has(code)) {
+				setMovementStatus(moveFieldByKey(code), true);
+			}
+		};
+	
+		const handleKeyUp = (e: KeyboardEvent) => {
+			const code = e.code as KeyMove;
+			if (KEYS.has(code)) {
+				setMovementStatus(moveFieldByKey(code), false);
+			}
+		};
+		
 		if (isLocked) {
 			document.addEventListener("keyup", handleKeyUp);
 			document.addEventListener("keydown", handleKeyDown);
