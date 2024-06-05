@@ -59,7 +59,7 @@ export const Player: FC<PlayerProps> = ({ }) => {
 
     return (
         <RigidBody position={[0, 0, -1]} ref={playerRef} mass={1} lockRotations >
-            <mesh>
+            <mesh castShadow>
                 <capsuleGeometry args={[0.75, 0.5]} />
             </mesh>
         </RigidBody>

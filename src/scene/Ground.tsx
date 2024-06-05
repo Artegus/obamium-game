@@ -14,12 +14,13 @@ const rotation: EulerFiber = new Euler(-Math.PI / 2);
 export const Ground: FC<GroundProps> = ({ }) => {
 
     const texture = useTexture(floor);
-    texture.wrapS = texture.wrapT = RepeatWrapping;
+    texture.wrapS = RepeatWrapping;
+    texture.wrapT = RepeatWrapping;
     texture.repeat = new Vector2(10, 10);
 
     return (
-        <RigidBody type='fixed' colliders={false} >
-            <mesh position={[0, 0, 0]} rotation={rotation} >
+        <RigidBody type='fixed' colliders={false}  >
+            <mesh receiveShadow position={[0, 0, 0]} rotation={rotation} >
                 <planeGeometry args={[500, 500]} />
                 <meshStandardMaterial color='gray' map={texture} />
             </mesh>
