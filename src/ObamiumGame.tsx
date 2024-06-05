@@ -5,8 +5,6 @@ import { Ground } from './scene/Ground'
 import { Player } from './Player'
 import { usePointerLockContext } from './hooks/usePointerLockContext'
 import { Box } from './components/RigidElements/Box'
-import { AkModel } from './components/Guns/Ak47Model'
-import { Vector3 } from 'three'
 
 type ObamiumGameProps = {
 
@@ -42,9 +40,6 @@ export const ObamiumGame: FC<ObamiumGameProps> = ({ }) => {
                 <Player />
                 <Ground />
             </Physics>
-            <group position={[3, 1, -2]} >
-                <AkModel />
-            </group>
         </>
     )
 }
