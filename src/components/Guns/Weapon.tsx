@@ -3,7 +3,7 @@ import { FC, useEffect, useRef, useState } from 'react'
 import { AkModel } from './Ak47Model';
 import { Easing, Tween } from '@tweenjs/tween.js';
 import { Group, Object3DEventMap, Vector3 } from 'three';
-import { usePointerLockContext } from '../../hooks/usePointerLockContext';
+import { usePointerLockControlsStore } from '../../stores/pointerLockControlsStore';
 
 type Ak47WeaponProps = {
 
@@ -15,7 +15,7 @@ const EASING = Easing.Quadratic.Out;
 
 export const Weapon: FC<Ak47WeaponProps> = (props) => {
 
-    const { isLocked } = usePointerLockContext();
+    const isLocked = usePointerLockControlsStore(state => state.isLocked);
 
     const [recoilAnimation, setRecoilAnimation] = useState<Tween<Vector3>>();
     const [recoilBackAnimation, setRecoilBackAnimation] = useState<Tween<Vector3>>();

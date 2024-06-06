@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { usePointerLockContext } from "./usePointerLockContext";
+import { usePointerLockControlsStore } from "../stores/pointerLockControlsStore";
 
 type KeyMove = "KeyW" | "KeyA" | "KeyS" | "KeyD" | "Space" | 'ShiftLeft';
 interface PersonMovement {
@@ -38,7 +38,7 @@ const moveFieldByKey = (key: KeyMove): KeysPersonMovement => {
 
 export const usePersonControls = () => {
 
-	const { isLocked } = usePointerLockContext();
+	const isLocked = usePointerLockControlsStore(state => state.isLocked);
 
 	const [movement, setMovement] = useState<PersonMovement>(
 		DEFAULT_PERSON_MOVEMENT

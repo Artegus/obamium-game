@@ -3,10 +3,10 @@ import { PointerLockControls, Stars } from '@react-three/drei'
 import { Physics } from '@react-three/rapier'
 import { Ground } from './scene/Ground'
 import { Player } from './Player'
-import { usePointerLockContext } from './hooks/usePointerLockContext'
 import { Box } from './components/RigidElements/Box'
 import { useFrame } from '@react-three/fiber'
 import { update } from '@tweenjs/tween.js'
+import { usePointerLockControlsStore } from './stores/pointerLockControlsStore'
 
 type ObamiumGameProps = {
 
@@ -15,19 +15,18 @@ type ObamiumGameProps = {
 const shadowOffset = 50;
 
 export const ObamiumGame: FC<ObamiumGameProps> = ({ }) => {
-
+    
+    const unlock = usePointerLockControlsStore((store) => store.unlock)
+    
     useFrame(() => {
         update();
     });
 
-    const { pointerLockControlsRef, unlockPointer } = usePointerLockContext();
-
     return (
         <>
             <PointerLockControls
-                ref={pointerLockControlsRef}
                 selector='#start-game'
-                onUnlock={() => { unlockPointer() }}
+                onUnlock={() => { unlock() }}
             />
             <Stars />
             <ambientLight intensity={1.5} />
