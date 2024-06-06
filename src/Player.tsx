@@ -1,11 +1,11 @@
 import { useFrame } from '@react-three/fiber';
 import { RapierRigidBody, RigidBody, useRapier } from '@react-three/rapier'
 import { FC, useEffect, useRef, useState } from 'react'
-import { usePersonControls } from './hooks/usePersonControls';
 import { Group, Object3DEventMap, Vector3 } from 'three';
 import { Ray } from '@dimforge/rapier3d-compat';
 import { Weapon } from './components/Guns/Weapon';
 import { Easing, Tween } from '@tweenjs/tween.js';
+import { usePersonMovementStore } from './stores/personMovementStore';
 
 type PlayerProps = {}
 
@@ -29,7 +29,7 @@ const getSideDirection = (left: boolean, right: boolean) => {
 
 export const Player: FC<PlayerProps> = ({ }) => {
 
-    const { backward, forward, left, right, jump } = usePersonControls();
+    const { backward, forward, left, right, jump } = usePersonMovementStore(state => state.movement);
     const rapier = useRapier();
 
     const playerRef = useRef<RapierRigidBody>(null);
@@ -89,7 +89,7 @@ export const Player: FC<PlayerProps> = ({ }) => {
         // jumping
         const world = rapier.world;
         const ray = world.castRay(new Ray(playerRef.current.translation(), { x: 0, y: -1, z: 0 }), 1, false);
-        
+
         if (ray) {
             const grounded = ray.collider && Math.abs(ray.toi) < 1;
             if (jump && grounded) doJump(playerRigidBody);

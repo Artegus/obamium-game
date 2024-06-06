@@ -13,7 +13,6 @@ export const GameContainer: FC<GameContentProps> = ({ }) => {
 
     const lock = usePointerLockControlsStore(state => state.lock);
     const isLoadingPointerLock = usePointerLockControlsStore(state => state.isLoadingPointerLock);
-
     const gameActivityState = useGameActivityStore(state => state.state);
 
     return (

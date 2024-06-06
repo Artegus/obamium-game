@@ -40,6 +40,7 @@ export const usePersonControls = () => {
 
 	const isLocked = usePointerLockControlsStore(state => state.isLocked);
 
+	const [isShooting, setIsShooting] = useState<boolean>();
 	const [movement, setMovement] = useState<PersonMovement>(
 		DEFAULT_PERSON_MOVEMENT
 	);
@@ -49,7 +50,19 @@ export const usePersonControls = () => {
     }
 
 	useEffect(() => {
-	
+		console.log('Ejecutado');
+		const handleMouseDown = (e: MouseEvent): void => {
+            e.preventDefault();
+            console.log('start shooting')
+            setIsShooting(true);
+        }
+
+        const handleMouseUp = (e: MouseEvent): void => {
+            e.preventDefault();
+            console.log('stop shooting')
+            setIsShooting(false);
+        }
+
 		const handleKeyDown = (e: KeyboardEvent) => {
 			const code = e.code as KeyMove;
 			if (KEYS.has(code)) {
@@ -65,15 +78,24 @@ export const usePersonControls = () => {
 		};
 		
 		if (isLocked) {
+			console.log('registro eventos')
 			document.addEventListener("keyup", handleKeyUp);
 			document.addEventListener("keydown", handleKeyDown);
+			document.addEventListener('mousedown', handleMouseDown);
+            document.addEventListener('mouseup', handleMouseUp);
+		} else {
+			console.log('no registro eventos')
 		}
 
 		return () => {
+			console.log('componente desmontado')
 			document.removeEventListener("keyup", handleKeyUp);
 			document.removeEventListener("keydown", handleKeyDown);
 		};
 	}, [isLocked]);
 
-	return movement;
+	return {
+		movement,
+		isShooting
+	};
 };
