@@ -5,7 +5,7 @@ import { usePersonControls } from './hooks/usePersonControls';
 import { Group, Object3DEventMap, Vector3 } from 'three';
 import { Ray } from '@dimforge/rapier3d-compat';
 import { Weapon } from './components/Guns/Weapon';
-import { Easing, Tween, update } from '@tweenjs/tween.js';
+import { Easing, Tween } from '@tweenjs/tween.js';
 
 type PlayerProps = {}
 
@@ -41,7 +41,6 @@ export const Player: FC<PlayerProps> = ({ }) => {
     const [swayingBackAnimation, setSwayingBackAnimation] = useState<Tween<Vector3> | null>(null);
     const [isSwayingAnimationFinished, setIsSwayingAnimationFinished] = useState<boolean>(true);
 
-
     const doJump = (playerRef: RapierRigidBody) => {
         playerRef.setLinvel({ x: 0, y: 8, z: 0 }, true);
     }
@@ -49,8 +48,8 @@ export const Player: FC<PlayerProps> = ({ }) => {
     const initSwayingObjectAnimation = () => {
         const currentPosition = new Vector3(0, 0, 0);
         const initialPosition = new Vector3(0, 0, 0);
-        const newPosition = new Vector3(-0.05, 0, 0);
-        const animationDuration = 300;
+        const newPosition = new Vector3(0, -0.02, 0);
+        const animationDuration = 450;
         const easing = Easing.Quadratic.Out;
 
         const twSwayingAnimation = new Tween(currentPosition)
@@ -90,6 +89,7 @@ export const Player: FC<PlayerProps> = ({ }) => {
         // jumping
         const world = rapier.world;
         const ray = world.castRay(new Ray(playerRef.current.translation(), { x: 0, y: -1, z: 0 }), 1, false);
+        
         if (ray) {
             const grounded = ray.collider && Math.abs(ray.toi) < 1;
             if (jump && grounded) doJump(playerRigidBody);
@@ -110,8 +110,6 @@ export const Player: FC<PlayerProps> = ({ }) => {
                 swayingAnimation.start();
             }
         }
-
-        update();
     });
 
     useEffect(() => {
@@ -127,7 +125,7 @@ export const Player: FC<PlayerProps> = ({ }) => {
             </RigidBody>
             <group ref={objectInHandRef} >
                 <group ref={swayingObjectRef} >
-                    <Weapon position={[0.3, -0.1, 0.3]} scale={0.3} />
+                    <Weapon position={[0.3, -0.15, 0.35]} scale={0.3} />
                 </group>
             </group>
         </>
