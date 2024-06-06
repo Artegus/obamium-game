@@ -2,6 +2,12 @@ import { useEffect, useRef } from "react";
 import { useGameActivityStore } from "../stores/gameActivityStore";
 import { KeyMove, usePersonMovementStore } from "../stores/personMovementStore";
 
+const MouseButton = {
+	Right: 0,
+	Middle: 1,
+	Left: 2
+}
+
 export const useGlobalGameEvents = () => {
 	const updateMovement = usePersonMovementStore(
 		(state) => state.updateMovement
@@ -25,12 +31,16 @@ export const useGlobalGameEvents = () => {
 
 		const handleMouseDown = (e: MouseEvent): void => {
 			e.preventDefault();
-			startShooting();
+			if (e.button === MouseButton.Right) {
+				startShooting();
+			} 
 		};
 
 		const handleMouseUp = (e: MouseEvent): void => {
 			e.preventDefault();
-			stopShooting();
+			if (e.button === MouseButton.Right) {
+				stopShooting();
+			}
 		};
 
 		if (state === "running" && !eventsRegistered.current) {
