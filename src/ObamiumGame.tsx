@@ -7,6 +7,7 @@ import { Box } from './components/RigidElements/Box'
 import { useFrame } from '@react-three/fiber'
 import { update } from '@tweenjs/tween.js'
 import { usePointerLockControlsStore } from './stores/pointerLockControlsStore'
+import { useGlobalGameEvents } from './hooks/useGlobalGameEvents'
 
 type ObamiumGameProps = {
 
@@ -18,6 +19,8 @@ export const ObamiumGame: FC<ObamiumGameProps> = ({ }) => {
     
     const unlock = usePointerLockControlsStore((store) => store.unlock)
     
+    useGlobalGameEvents();
+
     useFrame(() => {
         update();
     });
