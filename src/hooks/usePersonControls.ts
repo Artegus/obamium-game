@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { usePointerLockContext } from "./usePointerLockContext";
 
-type KeyMove = "KeyW" | "KeyA" | "KeyS" | "KeyD" | "Space";
+type KeyMove = "KeyW" | "KeyA" | "KeyS" | "KeyD" | "Space" | 'ShiftLeft';
 interface PersonMovement {
 	forward: boolean;
 	backward: boolean;
 	left: boolean;
 	right: boolean;
 	jump: boolean;
+	crouch: boolean;
 }
 
 type KeysPersonMovement = keyof PersonMovement;
@@ -17,6 +18,7 @@ const DEFAULT_PERSON_MOVEMENT: PersonMovement = {
     jump: false,
     left: false,
     right: false,
+	crouch: false,
 };
 const KEYS = new Map<KeyMove, KeysPersonMovement>();
 KEYS.set('KeyW', 'forward');
@@ -24,6 +26,7 @@ KEYS.set('KeyS', 'backward');
 KEYS.set('KeyA', 'left');
 KEYS.set('KeyD', 'right');
 KEYS.set('Space', 'jump');
+KEYS.set('ShiftLeft', 'crouch');
 
 const moveFieldByKey = (key: KeyMove): KeysPersonMovement => {
     if (KEYS.has(key)) {
