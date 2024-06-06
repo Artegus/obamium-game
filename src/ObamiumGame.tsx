@@ -5,6 +5,8 @@ import { Ground } from './scene/Ground'
 import { Player } from './Player'
 import { usePointerLockContext } from './hooks/usePointerLockContext'
 import { Box } from './components/RigidElements/Box'
+import { useFrame } from '@react-three/fiber'
+import { update } from '@tweenjs/tween.js'
 
 type ObamiumGameProps = {
 
@@ -13,6 +15,10 @@ type ObamiumGameProps = {
 const shadowOffset = 50;
 
 export const ObamiumGame: FC<ObamiumGameProps> = ({ }) => {
+
+    useFrame(() => {
+        update();
+    });
 
     const { pointerLockControlsRef, unlockPointer } = usePointerLockContext();
 
