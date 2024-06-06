@@ -33,6 +33,10 @@ interface PersonMovementState {
 
 interface PersonMovementActions {
     updateMovement: (key: KeyMove, active: boolean) => void;
+    shootActions: {
+        startShooting: () => void;
+        stopShooting: () => void;
+    }
 }
 
 type PersonMovementStore = PersonMovementState & PersonMovementActions;
@@ -52,6 +56,14 @@ export const usePersonMovementStore = create<PersonMovementStore>()(
             if (KEYS.has(key)) {
                 const movement = moveFieldByKey(key);
                 set((state) => ({ ...state, movement: { ...state.movement, [movement]: active } }));
+            }
+        },
+        shootActions: {
+            startShooting: () => {
+                set(() => ({ isShotting: true }));
+            },
+            stopShooting: () => {
+                set(() => ({ isShotting: false }));
             }
         }
     }))
