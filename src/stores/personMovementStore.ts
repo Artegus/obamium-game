@@ -26,6 +26,12 @@ const moveFieldByKey = (key: KeyMove): KeysPersonMovement => {
     return KEYS.get(key)!;
 }
 
+export const MouseButtonDic = {
+	Right: 0,
+	Middle: 1,
+	Left: 2
+}
+
 interface PersonMovementState {
     movement: PersonMovement;
     isShotting: boolean;
