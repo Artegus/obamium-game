@@ -2,7 +2,6 @@ import { useTexture } from '@react-three/drei';
 import { Euler as EulerFiber } from '@react-three/fiber'
 import { FC } from 'react'
 import { Euler, RepeatWrapping, Vector2 } from 'three'
-import floor from '../assets/NPJfZXG.png'
 import { CuboidCollider, RigidBody } from '@react-three/rapier';
 
 type GroundProps = {
@@ -13,7 +12,7 @@ const rotation: EulerFiber = new Euler(-Math.PI / 2);
 
 export const Ground: FC<GroundProps> = ({ }) => {
 
-    const texture = useTexture(floor);
+    const texture = useTexture('/assets/pics/floor.png');
     texture.wrapS = RepeatWrapping;
     texture.wrapT = RepeatWrapping;
     texture.repeat = new Vector2(10, 10);
