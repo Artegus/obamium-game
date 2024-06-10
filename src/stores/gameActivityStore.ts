@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 
-type GamePlayState = 'running' | 'pause' | 'idle';
+export type GamePlayState = 'running' | 'pause' | 'idle';
 
 interface GameActivityActions {
 	start: () => void;

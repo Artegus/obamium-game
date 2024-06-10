@@ -18,7 +18,8 @@ const shadowOffset = 50;
 export const ObamiumGame: FC<ObamiumGameProps> = ({ }) => {
     
     const unlock = usePointerLockControlsStore((store) => store.unlock)
-    
+    const lock = usePointerLockControlsStore(store => store.lock);
+
     useGlobalGameEvents();
 
     useFrame(() => {
@@ -30,6 +31,7 @@ export const ObamiumGame: FC<ObamiumGameProps> = ({ }) => {
             <PointerLockControls
                 selector='#start-game'
                 onUnlock={() => { unlock() }}
+                onLock={() => { lock() }}
             />
             <Stars />
             <ambientLight intensity={1.5} />
