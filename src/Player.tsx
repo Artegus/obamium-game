@@ -6,6 +6,8 @@ import { Ray } from '@dimforge/rapier3d-compat';
 import { Weapon } from './components/Guns/Weapon';
 import { Easing, Tween } from '@tweenjs/tween.js';
 import { usePersonMovementStore } from './stores/personMovementStore';
+import { getWeaponDefinition } from './components/Guns/weapons';
+import { useWeaponsStore } from './stores/weaponsStore';
 
 type PlayerProps = {}
 
@@ -29,6 +31,7 @@ const getSideDirection = (left: boolean, right: boolean) => {
 
 export const Player: FC<PlayerProps> = ({ }) => {
 
+    const weaponSelected = useWeaponsStore(state => state.weaponSelected);
     const { backward, forward, left, right, jump } = usePersonMovementStore(state => state.movement);
     const rapier = useRapier();
 
@@ -125,7 +128,7 @@ export const Player: FC<PlayerProps> = ({ }) => {
             </RigidBody>
             <group ref={objectInHandRef} >
                 <group ref={swayingObjectRef} >
-                    <Weapon position={[0.3, -0.15, 0.35]} scale={0.3} />
+                    <Weapon position={[0.3, -0.15, 0.35]} scale={0.3} currentWeaponSelected={getWeaponDefinition(weaponSelected)} />
                 </group>
             </group>
         </>

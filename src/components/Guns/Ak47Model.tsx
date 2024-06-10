@@ -7,6 +7,7 @@ Title: Low-poly AKS-74U
 */
 
 import { useGLTF } from '@react-three/drei'
+import { FC } from 'react';
 import { BufferGeometry, Material } from 'three';
 
 interface ObjectData {
@@ -42,7 +43,7 @@ interface AkModelGLTF {
     materials: Materials;
 }
 
-export const AkModel = ({ }) => {
+export const AkModel: FC = () => {
     const { nodes, materials } = useGLTF('/assets/guns/ak_47/scene.gltf') as unknown as AkModelGLTF;
     
     return (

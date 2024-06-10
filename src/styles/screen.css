@@ -16,6 +16,17 @@
     z-index: 3;
 }
 
+#ammo-info {
+    display: flex;
+    position: absolute;
+    top: 95%;
+    left: 80%;
+    width: 200px;
+    height: 30px;
+    border: 1px solid white;
+    z-index: 3;
+}
+
 #wrapper-game {
     display: grid;
     gap: 1rem;

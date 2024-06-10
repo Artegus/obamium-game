@@ -1,13 +1,14 @@
 import { GroupProps, useFrame, useLoader } from '@react-three/fiber';
 import { FC, useEffect, useRef, useState } from 'react'
-import { AkModel } from './Ak47Model';
 import { Easing, Tween } from '@tweenjs/tween.js';
 import { Group, Object3DEventMap, PositionalAudio as PA, TextureLoader, Vector3 } from 'three';
 import { usePersonMovementStore } from '../../stores/personMovementStore';
 import { PositionalAudio } from '@react-three/drei';
+import { useWeaponsStore } from '../../stores/weaponsStore';
+import { WeaponAsset } from './weapons';
 
 type Ak47WeaponProps = {
-
+    currentWeaponSelected: WeaponAsset
 } & GroupProps;
 
 const RECOIL_AMOUNT = 0.03;
@@ -29,7 +30,11 @@ const generateRecoilOffset = () => {
 
 const AUDIO_AK = '/assets/audio/laser-gun-shot.wav';
 
-export const Weapon: FC<Ak47WeaponProps> = (props) => {
+export const Weapon: FC<Ak47WeaponProps> = ({
+    currentWeaponSelected, ...props
+}) => {
+
+    const { getWeapon, decreaseRound, hasAmmo } = useWeaponsStore();
 
     const isShooting = usePersonMovementStore(state => state.isShotting);
 
@@ -38,7 +43,7 @@ export const Weapon: FC<Ak47WeaponProps> = (props) => {
     const weaponRef = useRef<Group<Object3DEventMap>>(null);
     const positionalAudioRef = useRef<PA>(null);
 
-    const flashShootTexture = useLoader(TextureLoader, '/assets/pics/flash_shoot.png');
+    const flashShootTexture = useLoader(TextureLoader, currentWeaponSelected.flashShootTextureUrl);
 
     const [flashShootAnimation, setFlashShootAnimation] = useState<Tween<{ opacity: number }>>();
     const [flashOpacity, setFlashOpacity] = useState<number>(0);
@@ -49,7 +54,7 @@ export const Weapon: FC<Ak47WeaponProps> = (props) => {
     const disableShoot = () => setCanShoot(false);
     const cooldownShot = () => setTimeout(() => {
         enableShoot();
-    }, 150);
+    }, currentWeaponSelected.cooldownShot);
 
     const initFlashAnimation = () => {
         const currentFlashParams = { opacity: 0 };
@@ -95,8 +100,10 @@ export const Weapon: FC<Ak47WeaponProps> = (props) => {
         audioSource.play();
     }
 
+
     const startShooting = () => {
         if (recoilAnimation && flashShootAnimation && canShoot) {
+            decreaseRound();
             playAudio(positionalAudioRef.current!);
             recoilAnimation.start();
             flashShootAnimation.start();
@@ -114,13 +121,13 @@ export const Weapon: FC<Ak47WeaponProps> = (props) => {
     }, []);
 
     useEffect(() => {
-        if (isShooting && isRecoilAnimationFinished) {
+        if (isShooting && isRecoilAnimationFinished && hasAmmo()) {
             startShooting();
         }
     }, [isShooting, isRecoilAnimationFinished]);
 
     useFrame(() => {
-        if (isShooting) {
+        if (isShooting && hasAmmo()) {
             startShooting();
         }
     });
@@ -132,7 +139,7 @@ export const Weapon: FC<Ak47WeaponProps> = (props) => {
                     <planeGeometry attach='geometry' args={[1, 1]} />
                     <meshBasicMaterial attach='material' map={flashShootTexture} transparent={true} opacity={flashOpacity} />
                 </mesh>
-                <AkModel />
+                {<currentWeaponSelected.Model />}
                 <PositionalAudio url={AUDIO_AK} autoplay={false} loop={false} ref={positionalAudioRef} />
             </group>
         </group>
