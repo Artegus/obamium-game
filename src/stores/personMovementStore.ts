@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 
-export type KeyMove = "KeyW" | "KeyA" | "KeyS" | "KeyD" | "Space" | 'ShiftLeft';
+export type KeyMove = "KeyW" | "KeyA" | "KeyS" | "KeyD" | "Space" | 'ShiftLeft' | 'KeyR';
 
 interface PersonMovement {
 	forward: boolean;
@@ -34,15 +34,10 @@ export const MouseButtonDic = {
 
 interface PersonMovementState {
     movement: PersonMovement;
-    isShotting: boolean;
 }
 
 interface PersonMovementActions {
     updateMovement: (key: KeyMove, active: boolean) => void;
-    shootActions: {
-        startShooting: () => void;
-        stopShooting: () => void;
-    }
 }
 
 type PersonMovementStore = PersonMovementState & PersonMovementActions;
@@ -64,13 +59,5 @@ export const usePersonMovementStore = create<PersonMovementStore>()(
                 set((state) => ({ ...state, movement: { ...state.movement, [movement]: active } }));
             }
         },
-        shootActions: {
-            startShooting: () => {
-                set(() => ({ isShotting: true }));
-            },
-            stopShooting: () => {
-                set(() => ({ isShotting: false }));
-            }
-        }
     }))
 );

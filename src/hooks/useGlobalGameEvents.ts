@@ -1,21 +1,31 @@
 import { useEffect, useRef } from "react";
 import { useGameActivityStore } from "../stores/gameActivityStore";
 import { KeyMove, MouseButtonDic, usePersonMovementStore } from "../stores/personMovementStore";
+import { useWeaponsStore } from "../stores/weaponsStore";
 
 export const useGlobalGameEvents = () => {
 	const updateMovement = usePersonMovementStore(
 		(state) => state.updateMovement
 	);
-	const { startShooting, stopShooting } = usePersonMovementStore(
-		(state) => state.shootActions
-	);
+	
+	const startShooting = useWeaponsStore(state => state.startShooting);
+	const stopShooting = useWeaponsStore(state => state.stopShooting);
+	const reload = useWeaponsStore(state => state.reload);
+
 	const state = useGameActivityStore((state) => state.state);
 	const eventsRegistered = useRef<boolean>(false);
 
 	useEffect(() => {
-		const handleKeyDown = (e: KeyboardEvent) => {
+		const handleKeyDown = async (e: KeyboardEvent) => {
 			const code = e.code as KeyMove;
 			updateMovement(code, true);
+			if (code === 'KeyR') {
+				try {
+					await reload();
+				} catch(e) {
+					console.info('Reload canceled');
+				}
+			}
 		};
 
 		const handleKeyUp = (e: KeyboardEvent) => {
@@ -27,7 +37,7 @@ export const useGlobalGameEvents = () => {
 			e.preventDefault();
 			if (e.button === MouseButtonDic.Right) {
 				startShooting();
-			} 
+			}
 		};
 
 		const handleMouseUp = (e: MouseEvent): void => {

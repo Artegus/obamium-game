@@ -1,9 +1,9 @@
-import { GroupProps, useFrame, useLoader } from '@react-three/fiber';
 import { FC, useEffect, useRef, useState } from 'react'
+import { GroupProps, useFrame, useLoader } from '@react-three/fiber';
+import { PositionalAudio } from '@react-three/drei';
 import { Easing, Tween } from '@tweenjs/tween.js';
 import { Group, Object3DEventMap, PositionalAudio as PA, TextureLoader, Vector3 } from 'three';
-import { usePersonMovementStore } from '../../stores/personMovementStore';
-import { PositionalAudio } from '@react-three/drei';
+
 import { useWeaponsStore } from '../../stores/weaponsStore';
 import { WeaponAsset } from './weapons';
 
@@ -37,7 +37,7 @@ export const Weapon: FC<Ak47WeaponProps> = ({
     const decreaseRound = useWeaponsStore(state => state.decreaseRound);
     const hasAmmo = useWeaponsStore(state => state.hasAmmo);
 
-    const isShooting = usePersonMovementStore(state => state.isShotting);
+    const isShooting = useWeaponsStore(state => state.isShooting);
 
     const [recoilAnimation, setRecoilAnimation] = useState<Tween<Vector3>>();
     const [isRecoilAnimationFinished, setIsRecoilAnimationFinished] = useState<boolean>();
