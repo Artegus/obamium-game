@@ -34,7 +34,8 @@ export const Weapon: FC<Ak47WeaponProps> = ({
     currentWeaponSelected, ...props
 }) => {
 
-    const { getWeapon, decreaseRound, hasAmmo } = useWeaponsStore();
+    const decreaseRound = useWeaponsStore(state => state.decreaseRound);
+    const hasAmmo = useWeaponsStore(state => state.hasAmmo);
 
     const isShooting = usePersonMovementStore(state => state.isShotting);
 
@@ -120,11 +121,11 @@ export const Weapon: FC<Ak47WeaponProps> = ({
         initRecoilAnimation();
     }, []);
 
-    useEffect(() => {
+    /* useEffect(() => {
         if (isShooting && isRecoilAnimationFinished && hasAmmo()) {
             startShooting();
         }
-    }, [isShooting, isRecoilAnimationFinished]);
+    }, [isShooting, isRecoilAnimationFinished]); */
 
     useFrame(() => {
         if (isShooting && hasAmmo()) {

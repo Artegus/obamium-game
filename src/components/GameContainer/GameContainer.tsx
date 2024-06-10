@@ -1,21 +1,22 @@
 import { FC } from 'react'
 import { CanvasContainer } from '../../CanvasContainer';
 import { ObamiumGame } from '../../ObamiumGame';
-import { Vector3 } from 'three';
-import { useWeaponsStore } from '../../stores/weaponsStore';
+import { usePointerLockControlsStore } from '../../stores/pointerLockControlsStore';
+import { useGameActivityStore } from '../../stores/gameActivityStore';
 import { GameUISwitcher } from '../../ui/GameUISwitcher';
+import { CAMERA_SETTINGS } from '../../config/camera';
 
-const CAMERA_SETTINGS = { fov: 45, position: new Vector3(0, 5, 10) };
 
 type GameContentProps = {}
 
 export const GameContainer: FC<GameContentProps> = ({ }) => {
 
-    const currentWeaponId = useWeaponsStore(state => state.weaponSelected);
+    const isLoadingPointerLock = usePointerLockControlsStore(state => state.isLoadingPointerLock);
+    const gameActivityState = useGameActivityStore(state => state.state);
 
     return (
         <div id='game' >
-            <GameUISwitcher />
+            <GameUISwitcher isLoadingPointerLock={isLoadingPointerLock} gameActivityState={gameActivityState} />
             <CanvasContainer camera={{ ...CAMERA_SETTINGS }} >
                 <ObamiumGame />
             </CanvasContainer>

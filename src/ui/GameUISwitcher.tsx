@@ -1,9 +1,11 @@
 import { FC } from 'react'
-import { useGameActivityStore } from '../stores/gameActivityStore';
-import { usePointerLockControlsStore } from '../stores/pointerLockControlsStore';
+import { GamePlayState } from '../stores/gameActivityStore';
 import { GameUI } from './GameUI';
 
-type GameUISwitcherProps = {}
+type GameUISwitcherProps = {
+    isLoadingPointerLock: boolean,
+    gameActivityState: GamePlayState;
+}
 
 type GameUIStopped = {
     isLoadingPointerLock: boolean,
@@ -25,10 +27,9 @@ const PauseUI: FC<GameUIStopped> = ({ isLoadingPointerLock }) => {
     )
 }
 
-
-export const GameUISwitcher: FC<GameUISwitcherProps> = () => {
-    const gameActivityState = useGameActivityStore(state => state.state);
-    const isLoadingPointerLock = usePointerLockControlsStore(state => state.isLoadingPointerLock);
+export const GameUISwitcher: FC<GameUISwitcherProps> = ({ 
+    gameActivityState, isLoadingPointerLock
+}) => {
 
     switch (gameActivityState) {
         case 'idle':

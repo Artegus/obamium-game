@@ -1,10 +1,14 @@
-import { FC } from 'react'
+import { FC, memo } from 'react'
 import { useWeaponsStore } from '../stores/weaponsStore'
 import { getWeaponDefinition } from '../components/Guns/weapons';
 
 type GameUIProps = {
 
 }
+
+const Aim = memo(() => {
+    return <div id='aim'></div>
+})
 
 export const GameUI: FC<GameUIProps> = ({
 
@@ -17,7 +21,7 @@ export const GameUI: FC<GameUIProps> = ({
     return (
         <>
             <div id='ammo-info'>{weapon.ammo}/{weaponDef.capacity}</div>
-            <div id='aim' ></div>
+            <Aim />
         </>
     )
 }
