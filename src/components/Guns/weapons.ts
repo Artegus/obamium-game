@@ -1,5 +1,7 @@
 import { FC } from "react";
 import { AkModel } from "./Ak47Model";
+import { RifleModel } from "./RifleModel";
+import { Vector3 } from "three";
 
 export interface WeaponAsset {
     recoil: {
@@ -8,29 +10,38 @@ export interface WeaponAsset {
     },
     capacity: number;
     audioUrl: string;
-    flashShootTextureUrl: string;
+    flashShootTexture: {
+        url: string;
+        position: Vector3;
+    };
     cooldownShot: number;
     Model: FC;
 }
 
 export type WeaponType = 'Ak' | 'Pistol';
 
-const Ak47Asset: WeaponAsset = {
+const RifleAsset: WeaponAsset = {
     audioUrl: '/assets/audio/laser-gun-shot.wav',
     cooldownShot: 150,
-    flashShootTextureUrl: '/assets/pics/flash_shoot.png',
+    flashShootTexture: {
+        url: '/assets/pics/flash_shoot.png',
+        position: new Vector3(0.5, 0, -1.5)
+    },
     recoil: {
         amount: 0.03,
         duration: 50
     },
     capacity: 30,
-    Model: AkModel,
+    Model: RifleModel,
 }
 
 const PistolAsset: WeaponAsset = {
     audioUrl: '/assets/audio/laser-gun-shot.wav',
     cooldownShot: 150,
-    flashShootTextureUrl: '/assets/pics/flash_shoot.png',
+    flashShootTexture: {
+        url: '/assets/pics/flash_shoot.png',
+        position: new Vector3(0, 0.05, -2)
+    },
     recoil: {
         amount: 0.03,
         duration: 50
@@ -40,7 +51,7 @@ const PistolAsset: WeaponAsset = {
 }
 
 const WeaponsDic: Record<WeaponType, WeaponAsset> = {
-    Ak: Ak47Asset,
+    Ak: RifleAsset,
     Pistol: PistolAsset
 }
 
