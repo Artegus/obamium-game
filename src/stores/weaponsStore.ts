@@ -76,7 +76,7 @@ export const useWeaponsStore = create<WeaponsStore>()(
 			const weapon = get().getWeapon();
 			
 			if (weapon.ammo !== weapon.capacity && !isReloading) {
-				console.log('reloading...');
+				console.info('reloading...');
 				set((state) => ({ ...state, isReloading: true }))
 				await reloadWithCooldown(weapon.reloadCooldown, () => {
 					set((state) => ({
@@ -100,6 +100,8 @@ export const useWeaponsStore = create<WeaponsStore>()(
 			reloadEventEmmiter.emit('cancelReload');
 		},
 		switchWeapon: (weaponSelected) => {
+			if (weaponSelected === get().weaponSelected) return; 
+			
 			set((state) => ({
 				...state,
 				weaponSelected: weaponSelected,
