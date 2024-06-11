@@ -9,6 +9,7 @@ export const useGlobalGameEvents = () => {
 	);
 	
 	const startShooting = useWeaponsStore(state => state.startShooting);
+	const switchWeapon = useWeaponsStore(state => state.switchWeapon);
 	const stopShooting = useWeaponsStore(state => state.stopShooting);
 	const reload = useWeaponsStore(state => state.reload);
 
@@ -25,6 +26,12 @@ export const useGlobalGameEvents = () => {
 				} catch(e) {
 					console.info('Reload canceled');
 				}
+			}
+			if (e.code === 'Digit1') {
+				switchWeapon('Ak');
+			}
+			if (e.code === 'Digit2') {
+				switchWeapon('Pistol');
 			}
 		};
 
