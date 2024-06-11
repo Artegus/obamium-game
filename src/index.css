@@ -1,2 +1,4 @@
+@import url(./styles/text.css);
 @import url(./styles/reset.css);
 @import url(./styles/screen.css);
+@import url(./styles/gameUI.css);
