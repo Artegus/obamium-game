@@ -12,7 +12,7 @@ export const CanvasContainer: FC<CanvasContainerProps> = ({
     camera
 }) => {
     return (
-        <Canvas camera={camera} style={{ borderRadius: '10px', zIndex: 2}} shadows >
+        <Canvas camera={camera} dpr={window.devicePixelRatio} style={{ borderRadius: '10px', zIndex: 2}} shadows >
             {children}
         </Canvas>
     )
