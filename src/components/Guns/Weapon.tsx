@@ -44,7 +44,7 @@ export const Weapon: FC<Ak47WeaponProps> = ({
     const weaponRef = useRef<Group<Object3DEventMap>>(null);
     const positionalAudioRef = useRef<PA>(null);
 
-    const flashShootTexture = useLoader(TextureLoader, currentWeaponSelected.flashShootTextureUrl);
+    const flashShootTexture = useLoader(TextureLoader, currentWeaponSelected.flashShootTexture.url);
 
     const [flashShootAnimation, setFlashShootAnimation] = useState<Tween<{ opacity: number }>>();
     const [flashOpacity, setFlashOpacity] = useState<number>(0);
@@ -136,7 +136,7 @@ export const Weapon: FC<Ak47WeaponProps> = ({
     return (
         <group {...props} >
             <group ref={weaponRef} >
-                <mesh position={[0, 0.05, -2]} scale={[1, 1, 0]}>
+                <mesh position={currentWeaponSelected.flashShootTexture.position} scale={[1, 1, 0]}>
                     <planeGeometry attach='geometry' args={[1, 1]} />
                     <meshBasicMaterial attach='material' map={flashShootTexture} transparent={true} opacity={flashOpacity} />
                 </mesh>
