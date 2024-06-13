@@ -1,7 +1,7 @@
 import { FC } from "react";
-import { AkModel } from "./Ak47Model";
 import { RifleModel } from "./RifleModel";
 import { Vector3 } from "three";
+import { PistolModel } from "./PistolModel";
 
 export interface WeaponAsset {
     recoil: {
@@ -13,6 +13,7 @@ export interface WeaponAsset {
     flashShootTexture: {
         url: string;
         position: Vector3;
+        scale: Vector3;
     };
     cooldownShot: number;
     Model: FC;
@@ -25,7 +26,8 @@ const RifleAsset: WeaponAsset = {
     cooldownShot: 150,
     flashShootTexture: {
         url: '/assets/pics/flash_shoot.png',
-        position: new Vector3(0.5, 0, -1.5)
+        position: new Vector3(0.5, 0, -1.5),
+        scale: new Vector3(1, 1, 0)
     },
     recoil: {
         amount: 0.03,
@@ -40,14 +42,15 @@ const PistolAsset: WeaponAsset = {
     cooldownShot: 150,
     flashShootTexture: {
         url: '/assets/pics/flash_shoot.png',
-        position: new Vector3(0, 0.05, -2)
+        position: new Vector3(0.55, -0.05, -1),
+        scale: new Vector3(0.6, 0.6, 0)
     },
     recoil: {
         amount: 0.03,
         duration: 50
     },
     capacity: 15,
-    Model: AkModel,
+    Model: PistolModel,
 }
 
 const WeaponsDic: Record<WeaponType, WeaponAsset> = {

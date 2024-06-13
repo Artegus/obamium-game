@@ -136,7 +136,10 @@ export const Weapon: FC<Ak47WeaponProps> = ({
     return (
         <group {...props} >
             <group ref={weaponRef} >
-                <mesh position={currentWeaponSelected.flashShootTexture.position} scale={[1, 1, 0]}>
+                <mesh 
+                    position={currentWeaponSelected.flashShootTexture.position} 
+                    scale={currentWeaponSelected.flashShootTexture.scale}
+                >
                     <planeGeometry attach='geometry' args={[1, 1]} />
                     <meshBasicMaterial attach='material' map={flashShootTexture} transparent={true} opacity={flashOpacity} />
                 </mesh>

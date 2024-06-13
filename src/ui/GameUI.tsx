@@ -1,6 +1,5 @@
 import { FC, memo } from 'react'
 import { useWeaponsStore } from '../stores/weaponsStore'
-import { getWeaponDefinition } from '../components/Guns/weapons';
 
 type GameUIProps = {
 
