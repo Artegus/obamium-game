@@ -33,7 +33,7 @@ export const ObamiumGame: FC<ObamiumGameProps> = ({ }) => {
                 onUnlock={() => { unlock() }}
                 onLock={() => { lock() }}
             />
-            <Stars />
+            <Stars speed={0.7} fade depth={10} />
             <ambientLight intensity={1.5} />
             <directionalLight
                 castShadow
