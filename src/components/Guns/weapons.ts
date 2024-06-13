@@ -39,7 +39,7 @@ const RifleAsset: WeaponAsset = {
 
 const PistolAsset: WeaponAsset = {
     audioUrl: '/assets/audio/laser-gun-shot.wav',
-    cooldownShot: 150,
+    cooldownShot: 300,
     flashShootTexture: {
         url: '/assets/pics/flash_shoot.png',
         position: new Vector3(0.55, -0.05, -1),
@@ -47,7 +47,7 @@ const PistolAsset: WeaponAsset = {
     },
     recoil: {
         amount: 0.03,
-        duration: 50
+        duration: 100
     },
     capacity: 15,
     Model: PistolModel,
