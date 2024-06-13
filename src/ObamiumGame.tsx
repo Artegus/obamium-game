@@ -43,7 +43,7 @@ export const ObamiumGame: FC<ObamiumGameProps> = ({ }) => {
                 shadow-camera-bottom={-shadowOffset}
                 shadow-camera-left={shadowOffset}
                 shadow-camera-right={-shadowOffset}
-                position={[100, 100, 0]}
+                position={[0, 100, 0]}
             />
             <Physics gravity={[0, -20, 0]}>
                 <Box />
