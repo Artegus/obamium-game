@@ -16,7 +16,7 @@ type ObamiumGameProps = {
 const shadowOffset = 50;
 
 export const ObamiumGame: FC<ObamiumGameProps> = ({ }) => {
-    
+
     const unlock = usePointerLockControlsStore((store) => store.unlock)
     const lock = usePointerLockControlsStore(store => store.lock);
 

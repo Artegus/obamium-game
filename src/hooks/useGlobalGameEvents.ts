@@ -28,10 +28,10 @@ export const useGlobalGameEvents = () => {
 				}
 			}
 			if (e.code === 'Digit1') {
-				switchWeapon('Ak');
+				await switchWeapon('Ak');
 			}
 			if (e.code === 'Digit2') {
-				switchWeapon('Pistol');
+				await switchWeapon('Pistol');
 			}
 		};
 

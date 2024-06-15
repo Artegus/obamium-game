@@ -1,7 +1,8 @@
 import { devtools } from "zustand/middleware";
 import { WeaponType, getWeaponDefinition } from "../components/Guns/weapons";
 import { create } from "zustand";
-import { EventEmitter } from "@solana/wallet-adapter-base";
+import { delay } from "../lib/time";
+import { ReloadEventEmmiter } from "./events/ReloadEventEmitter";
 
 type WeaponState = {
 	ammo: number;
@@ -9,10 +10,12 @@ type WeaponState = {
 	reloadCooldown: number;
 };
 
+type ReloadStatus = 'IDLE' | 'START_RELOADING' | 'RELOADING' | 'INTERRUPTED_RELOADING';
+
 interface WeaponsState {
 	weaponSelected: WeaponType;
 	isShooting: boolean;
-	isReloading: boolean;
+	reloadingStatus: ReloadStatus;
 	isSwitchingWeapon: boolean;
 	weapons: Record<WeaponType, WeaponState>;
 }
@@ -25,31 +28,35 @@ interface WeaponsActions {
 	cancelReload: () => void;
 	startShooting: () => void;
 	stopShooting: () => void;
-	switchWeapon: (weapon: WeaponType) => void;
+	switchWeapon: (weapon: WeaponType) => Promise<void>;
 }
+
 
 type WeaponsStore = WeaponsState & WeaponsActions;
 
+const rifle = getWeaponDefinition("Ak");
+const pistol = getWeaponDefinition('Pistol');
+
 const INITIAL_WEAPONS_STATE: Record<WeaponType, WeaponState> = {
 	Ak: {
-		ammo: getWeaponDefinition("Ak").capacity,
-		capacity: getWeaponDefinition("Ak").capacity,
-		reloadCooldown: 1500
+		ammo: rifle.capacity,
+		capacity: rifle.capacity,
+		reloadCooldown: rifle.reloadingAmmo.cooldown
 	},
 	Pistol: {
-		ammo: getWeaponDefinition("Pistol").capacity,
-		capacity: getWeaponDefinition("Pistol").capacity,
-		reloadCooldown: 1000
+		ammo: pistol.capacity,
+		capacity: pistol.capacity,
+		reloadCooldown: pistol.reloadingAmmo.cooldown
 	},
 }
 
-const reloadEventEmmiter = new EventEmitter();
+const reloadEventEmmiter = new ReloadEventEmmiter();
 
 export const useWeaponsStore = create<WeaponsStore>()(
 	devtools((set, get) => ({
 		isSwitchingWeapon: false,
 		isShooting: false,
-		isReloading: false,
+		reloadingStatus: 'IDLE',
 		weaponSelected: 'Ak',
 		weapons: INITIAL_WEAPONS_STATE,
 		decreaseRound: () => {
@@ -72,16 +79,19 @@ export const useWeaponsStore = create<WeaponsStore>()(
 		},
 		reload: async () => {
 			const currentWeaponId = get().weaponSelected;
-			const isReloading =  get().isReloading;
+			const reloadingStatus =  get().reloadingStatus;
 			const weapon = get().getWeapon();
-			
-			if (weapon.ammo !== weapon.capacity && !isReloading) {
+			const noAmmo = weapon.ammo !== weapon.capacity;
+			if (noAmmo && reloadingStatus === 'IDLE') {
 				console.info('reloading...');
-				set((state) => ({ ...state, isReloading: true }))
+				set((state) => ({ ...state, reloadingStatus: 'START_RELOADING' }));
+				await delay(100);
+
+				set((state) => ({ ...state, reloadingStatus: 'RELOADING' }));
 				await reloadWithCooldown(weapon.reloadCooldown, () => {
 					set((state) => ({
 						...state,
-						isReloading: false,
+						reloadingStatus: 'IDLE',
 						weapons: {
 							...state.weapons,
 							[currentWeaponId]: {
@@ -91,19 +101,31 @@ export const useWeaponsStore = create<WeaponsStore>()(
 						}
 					}));
 					console.info('weapon reloaded');
-				}, () => {
-					set((state) => ({ ...state, isReloading: false }))
+				}, async () => {
+					set((state) => ({ ...state, reloadingStatus: 'INTERRUPTED_RELOADING' }));
+					await delay(100);
+					set((state) => ({ ...state, reloadingStatus: 'IDLE' }));
 				});
 			}
 		},
 		cancelReload: () => {
 			reloadEventEmmiter.emit('cancelReload');
 		},
-		switchWeapon: (weaponSelected) => {
-			if (weaponSelected === get().weaponSelected) return; 
+		switchWeapon: async (weaponSelected) => {
+			const { 
+				weaponSelected: currentWeapon, reloadingStatus, cancelReload 
+			} = get();
 			
+			if (weaponSelected === currentWeapon) return;
+			if (reloadingStatus === 'RELOADING') { cancelReload(); } 
+			
+			set((state) => ({ ...state, isSwitchingWeapon: true }));
+
+			await delay(100);
+
 			set((state) => ({
 				...state,
+				isSwitchingWeapon: false,
 				weaponSelected: weaponSelected,
 			}));
 		},
@@ -115,7 +137,7 @@ export const useWeaponsStore = create<WeaponsStore>()(
 			return get().getWeapon().ammo > 0
 		},
 		startShooting: () => {
-			const isReloading =  get().isReloading;
+			const isReloading =  get().reloadingStatus;
 			set(() => ({ isShooting: true }));
 			
 			if (isReloading) {
@@ -128,7 +150,7 @@ export const useWeaponsStore = create<WeaponsStore>()(
 	}))
 );
 
-const reloadWithCooldown = (time: number, onReload: () => void, onCancelReload: () => void): Promise<void> => {
+const reloadWithCooldown = (time: number, onReload: () => void, onCancelReload: () => Promise<void>): Promise<void> => {
 	return new Promise<void>((resolve, reject) => {
 		const timeoutId = setTimeout(() => {
 			onReload();

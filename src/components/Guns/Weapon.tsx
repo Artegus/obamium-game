@@ -28,21 +28,24 @@ const generateRecoilOffset = () => {
     )
 }
 
-const AUDIO_AK = '/assets/audio/laser-gun-shot.wav';
-
 export const Weapon: FC<Ak47WeaponProps> = ({
     currentWeaponSelected, ...props
 }) => {
 
     const decreaseRound = useWeaponsStore(state => state.decreaseRound);
     const hasAmmo = useWeaponsStore(state => state.hasAmmo);
+    const isSwitchingWeapon = useWeaponsStore(state => state.isSwitchingWeapon);
 
     const isShooting = useWeaponsStore(state => state.isShooting);
+    const reloadingStatus = useWeaponsStore(state => state.reloadingStatus);
 
     const [recoilAnimation, setRecoilAnimation] = useState<Tween<Vector3>>();
     const [isRecoilAnimationFinished, setIsRecoilAnimationFinished] = useState<boolean>();
+
     const weaponRef = useRef<Group<Object3DEventMap>>(null);
-    const positionalAudioRef = useRef<PA>(null);
+
+    const positionalAudioShotRef = useRef<PA>(null);
+    const positionalAudioReloadingRef = useRef<PA>(null);
 
     const flashShootTexture = useLoader(TextureLoader, currentWeaponSelected.flashShootTexture.url);
 
@@ -94,10 +97,16 @@ export const Weapon: FC<Ak47WeaponProps> = ({
         setRecoilAnimation(twRecoilAnimation);
     }
 
+    const initVolumeFromShotAudio = (audioSource: PA, volume: number) => {
+        audioSource.setVolume(volume);
+    }
+
     const playAudio = (audioSource: PA) => {
         if (audioSource.isPlaying) {
+            console.log('is playing...')
             audioSource.stop();
         }
+        console.log('play..')
         audioSource.play();
     }
 
@@ -105,11 +114,23 @@ export const Weapon: FC<Ak47WeaponProps> = ({
     const startShooting = () => {
         if (recoilAnimation && flashShootAnimation && canShoot) {
             decreaseRound();
-            playAudio(positionalAudioRef.current!);
+            playAudio(positionalAudioShotRef.current!);
             recoilAnimation.start();
             flashShootAnimation.start();
             disableShoot();
             cooldownShot();
+        }
+    }
+
+    const startReloadingAudio = () => {
+        if (positionalAudioReloadingRef.current && !positionalAudioReloadingRef.current.isPlaying) {
+            positionalAudioReloadingRef.current.play()
+        }
+    }
+
+    const stopReloadingAudio = () => {
+        if (positionalAudioReloadingRef.current && positionalAudioReloadingRef.current.isPlaying) {
+            positionalAudioReloadingRef.current.stop();
         }
     }
 
@@ -121,30 +142,42 @@ export const Weapon: FC<Ak47WeaponProps> = ({
         initRecoilAnimation();
     }, []);
 
-    /* useEffect(() => {
-        if (isShooting && isRecoilAnimationFinished && hasAmmo()) {
-            startShooting();
+    useEffect(() =>{
+        if (positionalAudioReloadingRef.current) {
+            positionalAudioReloadingRef.current.setVolume(0.03);
         }
-    }, [isShooting, isRecoilAnimationFinished]); */
+    }, [])
 
     useFrame(() => {
         if (isShooting && hasAmmo()) {
             startShooting();
+        }
+        if (reloadingStatus === 'START_RELOADING') {
+            startReloadingAudio();
+        }
+        if (reloadingStatus === 'INTERRUPTED_RELOADING' || isSwitchingWeapon) {
+            stopReloadingAudio();
         }
     });
 
     return (
         <group {...props} >
             <group ref={weaponRef} >
-                <mesh 
-                    position={currentWeaponSelected.flashShootTexture.position} 
+                <mesh
+                    position={currentWeaponSelected.flashShootTexture.position}
                     scale={currentWeaponSelected.flashShootTexture.scale}
                 >
                     <planeGeometry attach='geometry' args={[1, 1]} />
                     <meshBasicMaterial attach='material' map={flashShootTexture} transparent={true} opacity={flashOpacity} />
                 </mesh>
                 {<currentWeaponSelected.Model />}
-                <PositionalAudio url={AUDIO_AK} autoplay={false} loop={false} ref={positionalAudioRef} />
+                <PositionalAudio url={currentWeaponSelected.shotAudio.url} autoplay={false} loop={false} ref={positionalAudioShotRef} />
+                <PositionalAudio 
+                    url={currentWeaponSelected.reloadingAmmo.audioUrl} 
+                    autoplay={false} 
+                    loop={false} 
+                    ref={positionalAudioReloadingRef} 
+                />
             </group>
         </group>
     )
