@@ -157,14 +157,11 @@ export const Weapon: FC<Ak47WeaponProps> = ({
     }, []);
 
     useEffect(() => {
-        initStopReloadingAudioFadeOut();
-    }, []);
-
-    useEffect(() => {
         if (positionalAudioReloadingRef.current) {
             positionalAudioReloadingRef.current.setVolume(0.03);
         }
-    }, [])
+        initStopReloadingAudioFadeOut();
+    }, []);
 
     useFrame(() => {
         if (isShooting && hasAmmo()) {
