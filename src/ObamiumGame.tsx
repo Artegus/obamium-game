@@ -1,10 +1,10 @@
-import { FC } from 'react'
+import { FC, useEffect } from 'react'
 import { PointerLockControls, Stars } from '@react-three/drei'
 import { Physics } from '@react-three/rapier'
 import { Ground } from './scene/Ground'
 import { Player } from './Player'
 import { Box } from './components/RigidElements/Box'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { update } from '@tweenjs/tween.js'
 import { usePointerLockControlsStore } from './stores/pointerLockControlsStore'
 import { useGlobalGameEvents } from './hooks/useGlobalGameEvents'
@@ -19,6 +19,12 @@ export const ObamiumGame: FC<ObamiumGameProps> = ({ }) => {
 
     const unlock = usePointerLockControlsStore((store) => store.unlock)
     const lock = usePointerLockControlsStore(store => store.lock);
+
+    const { camera } = useThree();
+
+    useEffect(() => {
+        camera.rotation.set(0, 0, 0);
+    }, [])
 
     useGlobalGameEvents();
 
