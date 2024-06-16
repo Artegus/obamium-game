@@ -39,27 +39,26 @@ export const Weapon: FC<Ak47WeaponProps> = ({
     const decreaseRound = useWeaponsStore(state => state.decreaseRound);
     const hasAmmo = useWeaponsStore(state => state.hasAmmo);
     const isSwitchingWeapon = useWeaponsStore(state => state.isSwitchingWeapon);
-
     const isShooting = useWeaponsStore(state => state.isShooting);
     const reloadingStatus = useWeaponsStore(state => state.reloadingStatus);
 
+    /* Tween animations */
     const [twAudioFadeOut, setTwAudioFadeOut] = useState<Tween<VolumeTween>>();
-
     const [recoilAnimation, setRecoilAnimation] = useState<Tween<Vector3>>();
-    const [isRecoilAnimationFinished, setIsRecoilAnimationFinished] = useState<boolean>();
+    const [flashShootAnimation, setFlashShootAnimation] = useState<Tween<{ opacity: number }>>();
 
+    /* Weapon Ref */
     const weaponRef = useRef<Group<Object3DEventMap>>(null);
 
+    /* Audio Refs */
     const positionalAudioShotRef = useRef<PA>(null);
     const positionalAudioReloadingRef = useRef<PA>(null);
 
+    /* Flash texture and state */
     const flashShootTexture = useLoader(TextureLoader, currentWeaponSelected.flashShootTexture.url);
-
-    const [flashShootAnimation, setFlashShootAnimation] = useState<Tween<{ opacity: number }>>();
     const [flashOpacity, setFlashOpacity] = useState<number>(0);
-
+    
     const [canShoot, setCanShoot] = useState<boolean>(true);
-
     const enableShoot = () => setCanShoot(true);
     const disableShoot = () => setCanShoot(false);
     const cooldownShot = () => setTimeout(() => {
@@ -106,12 +105,6 @@ export const Weapon: FC<Ak47WeaponProps> = ({
             .yoyo(true)
             .onUpdate(() => {
                 weaponRef.current?.position.copy(currentPosition);
-            })
-            .onStart(() => {
-                setIsRecoilAnimationFinished(false);
-            })
-            .onComplete(() => {
-                setIsRecoilAnimationFinished(true);
             });
 
         setRecoilAnimation(twRecoilAnimation);
@@ -123,7 +116,6 @@ export const Weapon: FC<Ak47WeaponProps> = ({
         }
         audioSource.play();
     }
-
 
     const startShooting = () => {
         if (recoilAnimation && flashShootAnimation && canShoot) {
