@@ -11,6 +11,9 @@ type Ak47WeaponProps = {
     currentWeaponSelected: WeaponAsset
 } & GroupProps;
 
+type VolumeTween = { volume: number };
+
+const VOLUME_RELOAD_WEAPON_CANCEL = 0.03;
 const RECOIL_AMOUNT = 0.03;
 const RECOIL_DURATION = 50;
 const EASING = Easing.Quadratic.Out;
@@ -28,6 +31,7 @@ const generateRecoilOffset = () => {
     )
 }
 
+
 export const Weapon: FC<Ak47WeaponProps> = ({
     currentWeaponSelected, ...props
 }) => {
@@ -38,6 +42,8 @@ export const Weapon: FC<Ak47WeaponProps> = ({
 
     const isShooting = useWeaponsStore(state => state.isShooting);
     const reloadingStatus = useWeaponsStore(state => state.reloadingStatus);
+
+    const [twAudioFadeOut, setTwAudioFadeOut] = useState<Tween<VolumeTween>>();
 
     const [recoilAnimation, setRecoilAnimation] = useState<Tween<Vector3>>();
     const [isRecoilAnimationFinished, setIsRecoilAnimationFinished] = useState<boolean>();
@@ -75,10 +81,24 @@ export const Weapon: FC<Ak47WeaponProps> = ({
         setFlashShootAnimation(twFlashAnimation);
     }
 
+    const initStopReloadingAudioFadeOut = () => {
+        const INITIAL_VOLUME: VolumeTween = { volume: VOLUME_RELOAD_WEAPON_CANCEL };
+        const twAudioFadeOut = new Tween<VolumeTween>(INITIAL_VOLUME)
+            .to({ volume: 0 })
+            .duration(500)
+            .onUpdate((vol) => {
+                positionalAudioReloadingRef.current?.setVolume(vol.volume);
+            }).onComplete((vol) => {
+                positionalAudioReloadingRef.current?.stop();
+                positionalAudioReloadingRef.current?.setVolume(VOLUME_RELOAD_WEAPON_CANCEL);
+                vol.volume = VOLUME_RELOAD_WEAPON_CANCEL;
+            });
+        setTwAudioFadeOut(twAudioFadeOut);
+    }
+
     const initRecoilAnimation = () => {
         const currentPosition = new Vector3(0, 0, 0);
         const newPosition = generateNewPositionOfRecoil(currentPosition);
-
         const twRecoilAnimation = new Tween(currentPosition)
             .to(newPosition, RECOIL_DURATION)
             .easing(EASING)
@@ -97,16 +117,10 @@ export const Weapon: FC<Ak47WeaponProps> = ({
         setRecoilAnimation(twRecoilAnimation);
     }
 
-    const initVolumeFromShotAudio = (audioSource: PA, volume: number) => {
-        audioSource.setVolume(volume);
-    }
-
     const playAudio = (audioSource: PA) => {
         if (audioSource.isPlaying) {
-            console.log('is playing...')
             audioSource.stop();
         }
-        console.log('play..')
         audioSource.play();
     }
 
@@ -130,7 +144,7 @@ export const Weapon: FC<Ak47WeaponProps> = ({
 
     const stopReloadingAudio = () => {
         if (positionalAudioReloadingRef.current && positionalAudioReloadingRef.current.isPlaying) {
-            positionalAudioReloadingRef.current.stop();
+            twAudioFadeOut?.start();
         }
     }
 
@@ -142,7 +156,11 @@ export const Weapon: FC<Ak47WeaponProps> = ({
         initRecoilAnimation();
     }, []);
 
-    useEffect(() =>{
+    useEffect(() => {
+        initStopReloadingAudioFadeOut();
+    }, []);
+
+    useEffect(() => {
         if (positionalAudioReloadingRef.current) {
             positionalAudioReloadingRef.current.setVolume(0.03);
         }
@@ -172,11 +190,11 @@ export const Weapon: FC<Ak47WeaponProps> = ({
                 </mesh>
                 {<currentWeaponSelected.Model />}
                 <PositionalAudio url={currentWeaponSelected.shotAudio.url} autoplay={false} loop={false} ref={positionalAudioShotRef} />
-                <PositionalAudio 
-                    url={currentWeaponSelected.reloadingAmmo.audioUrl} 
-                    autoplay={false} 
-                    loop={false} 
-                    ref={positionalAudioReloadingRef} 
+                <PositionalAudio
+                    url={currentWeaponSelected.reloadingAmmo.audioUrl}
+                    autoplay={false}
+                    loop={false}
+                    ref={positionalAudioReloadingRef}
                 />
             </group>
         </group>
