@@ -8,6 +8,7 @@ import {
 	PlaneGeometry,
 	Scene,
 	ShaderMaterial,
+	UnsignedByteType,
 	WebGLRenderTarget,
 	WebGLRenderer,
 } from 'three';
@@ -31,10 +32,13 @@ export class RetroRenderer {
 		this.renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 		this.renderer.setPixelRatio(1);
 		this.renderer.autoClear = false;
+		// Algunas GPU móviles no pueden renderizar a half-float: entonces 8 bits (algo más de banding en sombras)
+		const ext = this.renderer.extensions;
+		const halfFloat = ext.has('EXT_color_buffer_half_float') || ext.has('EXT_color_buffer_float');
 		this.target = new WebGLRenderTarget(1, 1, {
 			minFilter: NearestFilter,
 			magFilter: NearestFilter,
-			type: HalfFloatType,
+			type: halfFloat ? HalfFloatType : UnsignedByteType,
 			depthBuffer: true,
 		});
 		this.postMaterial = new ShaderMaterial({

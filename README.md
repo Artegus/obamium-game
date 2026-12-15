@@ -27,6 +27,24 @@ con cada push a `main`, mediante `.github/workflows/deploy.yml`).
 | ESC               | Pausa (sensibilidad con + / -)      |
 | M                 | Música on/off                       |
 
+### Móvil y tablet
+
+Se juega **en horizontal**: en vertical el juego se pausa y pide girar el dispositivo (en Android,
+además, al tocar en un menú se pasa a pantalla completa y se bloquea la orientación).
+
+| Control                        | Acción                                        |
+| ------------------------------ | --------------------------------------------- |
+| Mitad izquierda (joystick)     | Moverse (aparece donde pones el dedo)         |
+| Arrastrar en la derecha        | Apuntar                                       |
+| FUEGO                          | Disparar (arrastrándolo también apuntas)      |
+| SALTO / GOLPE / ● / CARGA      | Saltar, culatazo, granada y recargar          |
+| Panel de munición              | Cambiar de arma                               |
+| II                             | Pausa (sensibilidad, música, abandonar)       |
+
+Las iniciales de los récords se eligen con flechas, estilo recreativa. Se puede añadir a la pantalla
+de inicio (manifest con orientación horizontal y pantalla completa). Para probar los controles táctiles
+en un ordenador: `?touch`.
+
 ## Reglas
 
 - **Rondas**: cada ronda trae más enemigos y más variados. Entre rondas aparecen botiquines y munición.
@@ -97,6 +115,7 @@ src/
     crates.ts          cajas de suministros rompibles
     projectiles.ts, particles.ts, pickups.ts
     hud.ts, font.ts    HUD y menús pixelados
+    touch.ts           controles táctiles (joystick, botones, menús)
     audio.ts           samples + sintetizador + música
 ```
 

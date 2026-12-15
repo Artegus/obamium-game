@@ -10,6 +10,13 @@ body {
 	height: 100%;
 	overflow: hidden;
 	background: #000;
+	/* móvil: sin zoom, scroll, selección ni menú al mantener pulsado */
+	touch-action: none;
+	overscroll-behavior: none;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+	-webkit-tap-highlight-color: transparent;
 }
 
 #app {

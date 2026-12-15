@@ -2,6 +2,7 @@ import { Vector3 } from 'three';
 import { GRENADE, PLAYER, SCORE } from './config';
 import { drawText, LINE_HEIGHT, measureText } from './font';
 import type { Game } from './Game';
+import { nameEntryLayout, pauseLayout, Rect, TouchButton } from './touch';
 
 const YELLOW = '#ffd24a';
 const PINK = '#ff5af0';
@@ -31,6 +32,10 @@ export class Hud {
 	draw(game: Game): void {
 		const ctx = this.ctx;
 		ctx.clearRect(0, 0, this.w, this.h);
+		if (game.touch.portrait) {
+			this.drawRotate(game);
+			return;
+		}
 		switch (game.state) {
 			case 'loading':
 				this.drawLoading(game);
@@ -77,6 +82,41 @@ export class Hud {
 		ctx.fillRect(x, y, Math.round(w * Math.max(0, Math.min(1, ratio))), 1);
 	}
 
+	/** Disco relleno con bordes de píxel duro */
+	private disk(cx: number, cy: number, r: number, color: string): void {
+		const ctx = this.ctx;
+		ctx.fillStyle = color;
+		for (let dy = -r; dy <= r; dy++) {
+			const half = Math.floor(Math.sqrt(r * r - dy * dy) + 0.5);
+			ctx.fillRect(cx - half, cy + dy, half * 2 + 1, 1);
+		}
+	}
+
+	/** Anillo de 1 px de grosor */
+	private ring(cx: number, cy: number, r: number, color: string): void {
+		const ctx = this.ctx;
+		ctx.fillStyle = color;
+		for (let dy = -r; dy <= r; dy++) {
+			const outer = Math.floor(Math.sqrt(r * r - dy * dy) + 0.5);
+			const inner = Math.abs(dy) < r - 1 ? Math.floor(Math.sqrt((r - 1) * (r - 1) - dy * dy) + 0.5) : -1;
+			const len = outer - inner;
+			ctx.fillRect(cx - outer, cy + dy, len, 1);
+			ctx.fillRect(cx + inner + 1, cy + dy, len, 1);
+		}
+	}
+
+	/** Triángulo ▲/▼ de 9 px */
+	private tri(cx: number, cy: number, up: boolean, color: string): void {
+		this.ctx.fillStyle = color;
+		for (let i = 0; i < 5; i++) this.ctx.fillRect(cx - i, cy + (up ? i - 2 : 2 - i), i * 2 + 1, 1);
+	}
+
+	/** Botón rectangular de menú táctil */
+	private button(r: Rect, label: string, color = '#ffffff', border = '#5a3a8a'): void {
+		this.panel(r.x, r.y, r.w, r.h, border);
+		drawText(this.ctx, label, r.x + r.w / 2, r.y + Math.round(r.h / 2) - 3, { align: 'center', color });
+	}
+
 	private blink(game: Game, rate = 2): boolean {
 		return Math.floor(game.clock * rate * 2) % 2 === 0;
 	}
@@ -112,10 +152,11 @@ export class Hud {
 		this.logo(w / 2, 18, 6, game);
 		drawText(ctx, '— ARENA LUNAR —', w / 2, 66, { align: 'center', color: PINK });
 
+		const touch = game.touch.enabled;
 		if (this.blink(game, 1.2)) {
-			drawText(ctx, 'HAZ CLIC PARA JUGAR', w / 2, h - 30, { align: 'center', color: '#ffffff', scale: 2 });
+			drawText(ctx, touch ? 'TOCA PARA JUGAR' : 'HAZ CLIC PARA JUGAR', w / 2, h - 30, { align: 'center', color: '#ffffff', scale: 2 });
 		}
-		drawText(ctx, 'M: MÚSICA ON/OFF', 6, h - 10, { color: GREY });
+		if (!touch) drawText(ctx, 'M: MÚSICA ON/OFF', 6, h - 10, { color: GREY });
 		drawText(ctx, 'MODELO OBAMIUM: FUZZY_NT', w - 6, h - 10, { align: 'right', color: GREY });
 
 		// controles
@@ -124,7 +165,19 @@ export class Hud {
 		const cy = 86;
 		this.panel(cx, cy, cw, 112);
 		drawText(ctx, 'CONTROLES', cx + cw / 2, cy + 5, { align: 'center', color: YELLOW });
-		const lines: [string, string][] = [
+		const lines: [string, string][] = touch
+			? [
+					['JOYSTICK IZQ.', 'MOVERSE'],
+					['ARRASTRAR DCHA.', 'APUNTAR'],
+					['FUEGO', 'DISPARAR'],
+					['GOLPE', 'CULATAZO'],
+					['●', 'GRANADA'],
+					['SALTO', 'SALTAR'],
+					['CARGA', 'RECARGAR'],
+					['MUNICIÓN', 'CAMBIAR ARMA'],
+					['II', 'PAUSA'],
+				]
+			: [
 			['WASD', 'MOVERSE'],
 			['RATÓN', 'APUNTAR'],
 			['CLIC', 'DISPARAR'],
@@ -134,7 +187,7 @@ export class Hud {
 			['R', 'RECARGAR'],
 			['1 2 Q RUEDA', 'ARMAS'],
 			['ESC', 'PAUSA'],
-		];
+				];
 		lines.forEach(([k, v], i) => {
 			drawText(ctx, k, cx + 6, cy + 17 + i * 10, { color: '#ffffff' });
 			drawText(ctx, v, cx + cw - 6, cy + 17 + i * 10, { color: GREY, align: 'right' });
@@ -210,16 +263,23 @@ export class Hud {
 		this.bar(68, h - 21, 34, 5, hpRatio, hpColor);
 
 		// --- abajo derecha: munición
+		// (en táctil el panel va abajo en el centro, se toca para cambiar de arma, y la derecha es para los botones)
+		const touch = game.touch.enabled;
 		const wi = game.weaponInfo;
 		const pw = 110;
-		this.panel(w - pw - 4, h - 38, pw, 34);
-		drawText(ctx, `${wi.index + 1} ${wi.name}`, w - 10, h - 33, { align: 'right', color: GREY });
+		const ax = touch ? game.touch.switchRect.x + pw : w - 4;
+		this.panel(ax - pw, h - 38, pw, 34, touch && game.touch.isHeld('switch') ? PINK : undefined);
+		drawText(ctx, `${wi.index + 1} ${wi.name}`, ax - 6, h - 33, { align: 'right', color: GREY });
 		const reserve = wi.reserve === Infinity ? '∞' : String(wi.reserve);
 		const magColor = wi.mag === 0 ? RED : wi.mag <= wi.magSize * 0.25 ? YELLOW : '#ffffff';
-		drawText(ctx, `/${reserve}`, w - 10, h - 20, { align: 'right', color: GREY });
-		drawText(ctx, String(wi.mag), w - 12 - measureText(`/${reserve}`), h - 24, { align: 'right', color: magColor, scale: 2 });
-		const nades = '●'.repeat(wi.grenades) + '○'.repeat(Math.max(0, GRENADE.max - wi.grenades));
-		drawText(ctx, `[G] ${nades}`, w - 8, h - 49, { align: 'right', color: wi.grenades > 0 ? '#d8ff60' : GREY });
+		drawText(ctx, `/${reserve}`, ax - 6, h - 20, { align: 'right', color: GREY });
+		drawText(ctx, String(wi.mag), ax - 8 - measureText(`/${reserve}`), h - 24, { align: 'right', color: magColor, scale: 2 });
+		if (touch) {
+			drawText(ctx, '<>', ax - pw + 6, h - 20, { color: '#5a4a7a' });
+		} else {
+			const nades = '●'.repeat(wi.grenades) + '○'.repeat(Math.max(0, GRENADE.max - wi.grenades));
+			drawText(ctx, `[G] ${nades}`, w - 8, h - 49, { align: 'right', color: wi.grenades > 0 ? '#d8ff60' : GREY });
+		}
 
 		// --- centro: mira, hitmarker, recarga
 		this.drawCrosshair(game);
@@ -229,9 +289,9 @@ export class Hud {
 			drawText(ctx, 'RECARGANDO', cx, cy + 14, { align: 'center', color: YELLOW });
 			this.bar(cx - 25, cy + 24, 50, 2, wi.reloadRatio, YELLOW);
 		} else if (wi.mag === 0 && wi.reserve === 0 && p.alive) {
-			if (this.blink(game, 2)) drawText(ctx, 'SIN MUNICIÓN — PULSA 1', cx, cy + 14, { align: 'center', color: RED });
+			if (this.blink(game, 2)) drawText(ctx, touch ? 'SIN MUNICIÓN — CAMBIA DE ARMA' : 'SIN MUNICIÓN — PULSA 1', cx, cy + 14, { align: 'center', color: RED });
 		} else if (wi.mag <= wi.magSize * 0.25 && p.alive) {
-			drawText(ctx, 'R PARA RECARGAR', cx, cy + 14, { align: 'center', color: GREY });
+			drawText(ctx, touch ? 'PULSA CARGA' : 'R PARA RECARGAR', cx, cy + 14, { align: 'center', color: GREY });
 		}
 
 		// --- anuncios
@@ -248,6 +308,8 @@ export class Hud {
 				}
 			}
 		}
+
+		if (touch && game.state === 'playing') this.drawTouchControls(game);
 
 		if (lowHp && game.state === 'playing') {
 			// bordes rojos pulsantes con salud baja
@@ -357,6 +419,17 @@ export class Hud {
 		ctx.fillStyle = 'rgba(5,4,15,0.6)';
 		ctx.fillRect(0, 0, w, h);
 		drawText(ctx, 'PAUSA', w / 2, h / 2 - 60, { align: 'center', color: YELLOW, scale: 4 });
+		if (game.touch.enabled) {
+			const L = pauseLayout(w, h);
+			const sens = Math.round(game.player.sensitivity / 0.0004);
+			this.button(L.resume, 'CONTINUAR', this.blink(game, 1.2) ? '#ffffff' : YELLOW, YELLOW);
+			drawText(ctx, `SENSIBILIDAD ${sens}`, w / 2, L.sensDown.y + 7, { align: 'center', color: '#ffffff' });
+			this.button(L.sensDown, '<');
+			this.button(L.sensUp, '>');
+			this.button(L.music, `MÚSICA ${game.audio.musicEnabled ? 'ON' : 'OFF'}`);
+			this.button(L.quit, 'ABANDONAR PARTIDA', RED, '#8a2a3a');
+			return;
+		}
 		if (this.blink(game, 1.2)) drawText(ctx, 'HAZ CLIC PARA CONTINUAR', w / 2, h / 2 - 20, { align: 'center', color: '#ffffff' });
 		const sens = Math.round(game.player.sensitivity / 0.0004);
 		drawText(ctx, `SENSIBILIDAD  < ${sens} >`, w / 2, h / 2 + 4, { align: 'center', color: '#ffffff' });
@@ -392,6 +465,17 @@ export class Hud {
 		if (game.enteringName) {
 			this.panel(tx, 44, sw, 96, PINK);
 			drawText(ctx, '¡NUEVO RÉCORD!', tx + sw / 2, 52, { align: 'center', color: this.blink(game, 3) ? PINK : YELLOW });
+			if (game.touch.enabled) {
+				const L = nameEntryLayout(tx, sw);
+				const name = game.nameEntry.padEnd(3, 'A');
+				L.letters.forEach((lx, i) => {
+					this.tri(lx + 7, L.up[i].y + 7, true, '#ffffff');
+					drawText(ctx, name[i], lx, 82, { color: YELLOW, scale: 3 });
+					this.tri(lx + 7, L.down[i].y + 7, false, '#ffffff');
+				});
+				this.button(L.ok, 'OK', this.blink(game, 2) ? YELLOW : '#ffffff', YELLOW);
+				return;
+			}
 			drawText(ctx, 'ESCRIBE TUS INICIALES', tx + sw / 2, 68, { align: 'center', color: '#ffffff' });
 			const slots = game.nameEntry.padEnd(3, '_');
 			[...slots].forEach((ch, i) => {
@@ -402,8 +486,86 @@ export class Hud {
 		} else {
 			this.drawScoreTable(game, tx, 44, sw, game.lastEntry);
 			if (game.gameOverT > 1 && this.blink(game, 1.2)) {
-				drawText(ctx, 'HAZ CLIC PARA JUGAR DE NUEVO', w / 2, h - 22, { align: 'center', color: '#ffffff', scale: 1 });
+				drawText(ctx, game.touch.enabled ? 'TOCA PARA JUGAR DE NUEVO' : 'HAZ CLIC PARA JUGAR DE NUEVO', w / 2, h - 22, { align: 'center', color: '#ffffff', scale: 1 });
 			}
+		}
+	}
+
+	// ------------------------------------------------------------ táctil
+
+	private drawTouchControls(game: Game): void {
+		const t = game.touch;
+		const ctx = this.ctx;
+
+		// joystick: donde está el dedo, o una pista tenue en su sitio de reposo
+		const r = t.stickRadius;
+		const knob = t.knob;
+		if (t.stick && knob) {
+			this.disk(t.stick.ox, t.stick.oy, r, 'rgba(10,8,24,0.35)');
+			this.ring(t.stick.ox, t.stick.oy, r, 'rgba(255,255,255,0.55)');
+			this.disk(Math.round(knob[0]), Math.round(knob[1]), Math.round(r * 0.45), 'rgba(255,90,240,0.75)');
+		} else {
+			const [hx, hy] = t.stickHome;
+			this.ring(hx, hy, r, 'rgba(255,255,255,0.18)');
+			this.disk(hx, hy, Math.round(r * 0.45), 'rgba(255,255,255,0.12)');
+		}
+
+		const grenades = game.weaponInfo.grenades;
+		for (const b of t.buttons) this.drawTouchButton(b, t.isHeld(b.id), grenades);
+
+		// pausa: dos barras
+		const pause = t.buttons.find((b) => b.id === 'pause');
+		if (pause) {
+			ctx.fillStyle = '#ffffff';
+			ctx.fillRect(pause.x - 3, pause.y - 3, 2, 7);
+			ctx.fillRect(pause.x + 2, pause.y - 3, 2, 7);
+		}
+	}
+
+	private drawTouchButton(b: TouchButton, held: boolean, grenades: number): void {
+		const colors: Record<string, string> = {
+			fire: '#ff5a5a',
+			jump: '#ffffff',
+			melee: YELLOW,
+			grenade: grenades > 0 ? '#d8ff60' : '#5a5a6a',
+			reload: '#7ac8ff',
+			pause: GREY,
+		};
+		const color = colors[b.id] ?? '#ffffff';
+		this.disk(b.x, b.y, b.r, held ? 'rgba(255,90,240,0.45)' : 'rgba(10,8,24,0.45)');
+		this.ring(b.x, b.y, b.r, color);
+		if (b.r >= 12) this.ring(b.x, b.y, b.r - 2, 'rgba(255,255,255,0.12)');
+		if (b.id === 'grenade') {
+			drawText(this.ctx, '●', b.x + 1, b.y - 10, { align: 'center', color, scale: 2 });
+			drawText(this.ctx, `×${grenades}`, b.x + 1, b.y + 4, { align: 'center', color });
+		} else if (b.label) {
+			drawText(this.ctx, b.label, b.x + 1, b.y - 3, { align: 'center', color });
+		}
+	}
+
+	/** Móvil en vertical: pantalla para pedir que se gire */
+	private drawRotate(game: Game): void {
+		const { w, h } = this;
+		const ctx = this.ctx;
+		ctx.fillStyle = '#05040f';
+		ctx.fillRect(0, 0, w, h);
+		const cx = Math.round(w / 2);
+		const cy = Math.round(h / 2) - 24;
+		// teléfono que se tumba y vuelve
+		const lying = Math.floor(game.clock / 1.2) % 2 === 1;
+		const pw = lying ? 44 : 24;
+		const ph = lying ? 24 : 44;
+		ctx.fillStyle = YELLOW;
+		ctx.fillRect(cx - pw / 2, cy - ph / 2, pw, ph);
+		ctx.fillStyle = '#05040f';
+		ctx.fillRect(cx - pw / 2 + 2, cy - ph / 2 + 2, pw - 4, ph - 4);
+		ctx.fillStyle = PINK;
+		ctx.fillRect(cx - pw / 2 + 4, cy - ph / 2 + 4, pw - 8, ph - 8);
+		drawText(ctx, 'GIRA TU', cx, cy + 40, { align: 'center', color: '#ffffff', scale: 2 });
+		drawText(ctx, 'DISPOSITIVO', cx, cy + 58, { align: 'center', color: '#ffffff', scale: w >= 140 ? 2 : 1 });
+		if (this.blink(game, 1)) {
+			drawText(ctx, 'SE JUEGA EN', cx, cy + 80, { align: 'center', color: GREY });
+			drawText(ctx, 'HORIZONTAL', cx, cy + 90, { align: 'center', color: GREY });
 		}
 	}
 }

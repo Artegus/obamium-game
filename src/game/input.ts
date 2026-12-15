@@ -1,5 +1,10 @@
-/** Teclado + ratón con pointer lock. Acumula eventos y se consume una vez por frame. */
+/**
+ * Teclado + ratón con pointer lock. Acumula eventos y se consume una vez por frame.
+ * Los controles táctiles escriben aquí también (teclas virtuales, giro y joystick analógico).
+ */
 export class Input {
+	/** Joystick analógico (-1..1). `y` positivo = hacia delante. */
+	readonly move = { x: 0, y: 0 };
 	private down = new Set<string>();
 	private pressed = new Set<string>();
 	private mouseDown = new Set<number>();
@@ -41,6 +46,32 @@ export class Input {
 			{ passive: true },
 		);
 		element.addEventListener('contextmenu', (e) => e.preventDefault());
+	}
+
+	// --- entrada virtual (controles táctiles)
+
+	pressKey(code: string): void {
+		if (!this.down.has(code)) this.pressed.add(code);
+		this.down.add(code);
+	}
+
+	releaseKey(code: string): void {
+		this.down.delete(code);
+	}
+
+	pressMouse(button: number): void {
+		this.mouseDown.add(button);
+		this.mousePressed.add(button);
+	}
+
+	releaseMouse(button: number): void {
+		this.mouseDown.delete(button);
+	}
+
+	/** Giro de cámara en las mismas unidades que el movimiento del ratón */
+	addLook(dx: number, dy: number): void {
+		this.dx += dx;
+		this.dy += dy;
 	}
 
 	isLocked(): boolean {

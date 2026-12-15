@@ -16,6 +16,7 @@ import { Projectiles } from './projectiles';
 import { RetroRenderer } from './renderer';
 import { HighScore, insertHighScore, loadHighScores, qualifies, ScoreKeeper } from './score';
 import { decalTexture } from './textures';
+import { inRect, NAME_ALPHABET, nameEntryLayout, pauseLayout, TouchControls } from './touch';
 import { WeaponSystem } from './weapons';
 import type { World } from './world';
 
@@ -52,6 +53,7 @@ const params = new URLSearchParams(location.search);
 export class Game implements World {
 	readonly scene = new Scene();
 	readonly input: Input;
+	readonly touch: TouchControls;
 	readonly audio = new AudioManager();
 	readonly renderer: RetroRenderer;
 	readonly hud: Hud;
@@ -107,11 +109,25 @@ export class Game implements World {
 		this.renderer = new RetroRenderer(viewCanvas);
 		this.hud = new Hud(hudCanvas);
 		this.input = new Input(viewCanvas);
+		this.touch = new TouchControls(viewCanvas, this.input);
+		this.touch.onPause = () => {
+			if (this.state === 'playing') {
+				this.state = 'paused';
+				this.audio.select();
+			}
+		};
+		this.touch.onGesture = () => this.onTouchGesture();
 		this.player = new Player(this.renderer.width / this.renderer.height);
 		this.scene.add(this.player.camera);
 		this.scene.add(this.muzzleLight);
 
 		window.addEventListener('resize', () => this.resize());
+		// iOS a veces informa del tamaño antiguo justo al girar: se repite un poco después
+		window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 300));
+		window.visualViewport?.addEventListener('resize', () => this.resize());
+		document.addEventListener('visibilitychange', () => {
+			if (document.hidden && this.state === 'playing') this.state = 'paused';
+		});
 		document.addEventListener('pointerlockchange', () => this.onPointerLockChange());
 		document.addEventListener('pointerlockerror', () => {
 			if (this.state === 'playing' && !this.noLock) this.state = 'paused';
@@ -157,6 +173,64 @@ export class Game implements World {
 		this.weapons?.setAspect(aspect);
 		this.particles?.setViewportHeight(this.renderer.height, this.player.camera.fov);
 		this.hud.resize(this.renderer.width, this.renderer.height);
+		this.touch.layout(this.renderer.width, this.renderer.height);
+	}
+
+	/** Dentro de un gesto táctil: desbloquear audio y, en menús, pedir pantalla completa en horizontal */
+	private onTouchGesture(): void {
+		void this.audio.unlock();
+		if (this.state === 'playing' || this.state === 'dead') return;
+		const el = document.documentElement;
+		if (document.fullscreenElement || !el.requestFullscreen) return;
+		el.requestFullscreen({ navigationUI: 'hide' })
+			.then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
+			.catch(() => undefined);
+	}
+
+	/** Toques de menú (título, pausa, fin de partida) en coordenadas del HUD */
+	private onTap(x: number, y: number): void {
+		const { width: w, height: h } = this.renderer;
+		switch (this.state) {
+			case 'title':
+				this.startGame();
+				break;
+			case 'paused': {
+				const L = pauseLayout(w, h);
+				const p = this.player;
+				if (inRect(x, y, L.resume, 3)) {
+					this.state = 'playing';
+				} else if (inRect(x, y, L.sensDown, 3)) {
+					p.setSensitivity(p.sensitivity - 0.0004);
+					this.audio.select();
+				} else if (inRect(x, y, L.sensUp, 3)) {
+					p.setSensitivity(p.sensitivity + 0.0004);
+					this.audio.select();
+				} else if (inRect(x, y, L.music, 3)) {
+					this.audio.toggleMusic();
+				} else if (inRect(x, y, L.quit, 3)) {
+					this.killPlayer();
+					this.enterGameOver();
+				}
+				break;
+			}
+			case 'gameover':
+				if (this.enteringName) {
+					const L = nameEntryLayout(Math.round(w / 2 + 10), 150);
+					const name = this.nameEntry.padEnd(3, 'A').slice(0, 3);
+					for (let i = 0; i < 3; i++) {
+						const dir = inRect(x, y, L.up[i], 3) ? 1 : inRect(x, y, L.down[i], 3) ? -1 : 0;
+						if (!dir) continue;
+						const n = NAME_ALPHABET.length;
+						const next = NAME_ALPHABET[(NAME_ALPHABET.indexOf(name[i]) + dir + n) % n];
+						this.nameEntry = name.slice(0, i) + next + name.slice(i + 1);
+						this.audio.select();
+					}
+					if (inRect(x, y, L.ok, 3)) this.saveName();
+				} else if (this.gameOverT > 1) {
+					this.startGame();
+				}
+				break;
+		}
 	}
 
 	private onClick(): void {
@@ -478,6 +552,7 @@ export class Game implements World {
 		this.damageFlash = Math.min(0.6, this.damageFlash + 0.25 + amount * 0.01);
 		p.shake(0.25 + amount * 0.015);
 		this.audio.playerHurt();
+		if (this.touch.enabled) navigator.vibrate?.(Math.min(120, 30 + amount * 2));
 		this.score.breakCombo();
 		this.wave.damageTaken += amount;
 		// indicador de dirección del daño
@@ -603,12 +678,17 @@ export class Game implements World {
 
 		if (this.input.keyPressed('KeyM')) this.audio.toggleMusic();
 
+		// móvil en vertical: se pausa y se pide girar el dispositivo
+		const portrait = this.touch.portrait;
+		if (portrait && this.state === 'playing') this.state = 'paused';
+		for (const tap of this.touch.taps.splice(0)) if (!portrait) this.onTap(tap.x, tap.y);
+
 		switch (this.state) {
 			case 'title':
 				this.updateTitle(dt);
 				break;
 			case 'playing': {
-				const controls = this.input.isLocked() || this.noLock;
+				const controls = this.input.isLocked() || this.noLock || this.touch.enabled;
 				this.unlockedTime = controls ? 0 : this.unlockedTime + dt;
 				if (this.unlockedTime > 0.6) this.state = 'paused';
 				this.updatePlaying(dt, controls);
@@ -627,7 +707,9 @@ export class Game implements World {
 				break;
 		}
 
-		if (this.state !== 'loading') {
+		this.touch.setGameplay(this.state === 'playing' && !portrait);
+
+		if (this.state !== 'loading' && !portrait) {
 			const flash = this.damageFlash > 0 ? this.damageFlash : this.pickupFlash;
 			const color = this.damageFlash > 0 ? new Color(0.8, 0, 0) : new Color(1, 0.95, 0.5);
 			this.renderer.setFlash(color, Math.min(0.55, flash));
@@ -728,7 +810,8 @@ export class Game implements World {
 		this.gameOverT = 0;
 		this.input.exitLock();
 		this.enteringName = qualifies(this.score.score, this.highScores);
-		this.nameEntry = '';
+		// sin teclado se eligen las letras con flechas, estilo recreativa
+		this.nameEntry = this.touch.enabled ? 'AAA' : '';
 		this.audio.setTrack('title');
 	}
 
@@ -745,13 +828,17 @@ export class Game implements World {
 			} else if (key === 'Backspace') {
 				this.nameEntry = this.nameEntry.slice(0, -1);
 			} else if (key === 'Enter' && this.nameEntry.length > 0) {
-				this.lastEntry = { name: this.nameEntry, score: this.score.score, round: this.round };
-				this.highScores = insertHighScore(this.lastEntry, this.highScores);
-				this.enteringName = false;
-				this.gameOverT = 0;
-				this.audio.roundClear();
+				this.saveName();
 			}
 		}
+	}
+
+	private saveName(): void {
+		this.lastEntry = { name: this.nameEntry, score: this.score.score, round: this.round };
+		this.highScores = insertHighScore(this.lastEntry, this.highScores);
+		this.enteringName = false;
+		this.gameOverT = 0;
+		this.audio.roundClear();
 	}
 
 	// ------------------------------------------------------------------ título

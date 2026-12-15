@@ -108,13 +108,16 @@ export class Player {
 			if (input.key('KeyS') || input.key('ArrowDown')) fz -= 1;
 			if (input.key('KeyD') || input.key('ArrowRight')) fx += 1;
 			if (input.key('KeyA') || input.key('ArrowLeft')) fx -= 1;
+			fx += input.move.x;
+			fz += input.move.y;
 		}
 		const sin = Math.sin(this.yaw);
 		const cos = Math.cos(this.yaw);
 		let wx = -sin * fz + cos * fx;
 		let wz = -cos * fz - sin * fx;
+		// el teclado da longitud 1 (o √2 en diagonal); el joystick puede dar menos para andar despacio
 		const len = Math.hypot(wx, wz);
-		if (len > 0) {
+		if (len > 1) {
 			wx /= len;
 			wz /= len;
 		}

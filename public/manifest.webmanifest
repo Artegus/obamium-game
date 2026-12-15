@@ -1,0 +1,12 @@
+{
+	"name": "OBAMIUM — Arena Lunar",
+	"short_name": "OBAMIUM",
+	"description": "FPS retro por rondas contra los obamitas y su jefe OBAMIUM.",
+	"start_url": "./",
+	"scope": "./",
+	"display": "fullscreen",
+	"orientation": "landscape",
+	"background_color": "#000000",
+	"theme_color": "#05040f",
+	"icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
